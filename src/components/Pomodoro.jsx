@@ -1,4 +1,5 @@
 import React,{useState,useEffect,useRef}from'react';
+import { playStartSound, playWarningSound, playFinishSound } from '../utils/audio';
 const Pomodoro=({onSessionComplete})=>{
 const[mins,setMins]=useState(25);
 const[secs,setSecs]=useState(0);
@@ -10,7 +11,11 @@ useEffect(()=>{
 if(active){
 intervalRef.current=setInterval(()=>{
 if(secs>0){
-setSecs(secs-1);
+const nextSecs=secs-1;
+if(mins===0&&nextSecs<=5&&nextSecs>0){
+playWarningSound();
+}
+setSecs(nextSecs);
 }else if(mins>0){
 setMins(mins-1);
 setSecs(59);
@@ -25,6 +30,8 @@ return()=>clearInterval(intervalRef.current);
 },[active,mins,secs]);
 const finishTimer=()=>{
 setActive(false);
+playFinishSound();
+setTimeout(()=>{
 if(mode==='work'){
 onSessionComplete();
 alert('Done!');
@@ -32,6 +39,14 @@ alert('Done!');
 alert('Back to work!');
 }
 reset(mode);
+},100);
+};
+const handleToggleActive=()=>{
+const nextActive=!active;
+setActive(nextActive);
+if(nextActive){
+playStartSound();
+}
 };
 const reset=(newMode=mode)=>{
 setActive(false);
@@ -63,7 +78,7 @@ return(
 </div>
 <div className="display" style={{fontSize:'4.5rem',fontFamily:'var(--font-heading)',margin:'15px 0',color:'var(--color-accent)'}}>{timeStr(mins,secs)}</div>
 <div className="controls" style={{display:'flex',gap:10,justifyContent:'center'}}>
-<button onClick={()=>setActive(!active)} style={{width:140}}>{active?'PAUSE':'START'}</button>
+<button onClick={handleToggleActive} style={{width:140}}>{active?'PAUSE':'START'}</button>
 <button onClick={()=>reset()} style={{background:'var(--color-danger)',color:'white'}}>RESET</button>
 </div>
 </div>
